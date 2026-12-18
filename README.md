@@ -1,6 +1,5 @@
 # Procyon
 
-[![CI](https://github.com/idoyeon156-cloud/Procyon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/idoyeon156-cloud/Procyon/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
@@ -329,7 +328,7 @@ python -m pytest -q
 python -m ruff check robodata_prep tests
 ```
 
-**Verification for this README revision:** 34 tests passed on the local Windows/Python 3.14 environment; Ruff passed. [GitHub Actions](.github/workflows/tests.yml) configures Ubuntu with Python 3.10/3.11/3.12. Those CI matrix results have not been independently verified here.
+**Verification for this README revision:** 34 tests passed on the local Windows/Python 3.14 environment; Ruff passed. [GitHub Actions](.github/workflows/tests.yml) configures Ubuntu with Python 3.10/3.11/3.12. Automatic GitHub Actions execution is currently disabled by the maintainer; tests remain available to run locally. Previous local test results do not establish that every CI environment passes.
 
 The suite covers LeRobot v2.1/v3.0 shared files, HDF5, real serialized synthetic ROS1/ROS2 SQLite3/MCAP bags, single/dual layouts, padded RGB conversion and PNG decoding, 200 Hz to 30 Hz alignment, idle trimming, unit conversion, arm permutation, five-frame lag, sparse spike repair, gripper-preserving smoothing, invalid configuration, exclusions, workers, dry-run, input immutability and repeat-run determinism.
 
