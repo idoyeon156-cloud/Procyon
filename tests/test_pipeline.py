@@ -86,7 +86,35 @@ def test_parallel_and_fresh_determinism(tmp_path):
     source, reference, config = fixture(tmp_path)
     run(source, tmp_path / "one", reference, config, workers=1)
     run(source, tmp_path / "two", reference, config, workers=2)
-    assert hashes(tmp_path / "one") == hashes(tmp_path / "two")
+    left, right = hashes(tmp_path / "one"), hashes(tmp_path / "two")
+    diagnostics = {}
+    if left != right:
+        import hashlib
+
+        import av
+
+        for name in left:
+            if left[name] == right.get(name) or not name.endswith(".mp4"):
+                continue
+            details = []
+            for folder in ("one", "two"):
+                path = tmp_path / folder / name
+                with av.open(str(path)) as video:
+                    packets = [
+                        hashlib.sha256(bytes(p)).hexdigest() for p in video.demux(video=0) if p.size
+                    ]
+                    metadata = dict(video.metadata)
+                with av.open(str(path)) as video:
+                    pixels = hashlib.sha256(
+                        b"".join(
+                            f.to_ndarray(format="rgb24").tobytes() for f in video.decode(video=0)
+                        )
+                    ).hexdigest()
+                details.append(
+                    {"packet_hashes": packets, "metadata": metadata, "pixel_hash": pixels}
+                )
+            diagnostics[name] = details
+    assert left == right, diagnostics
 
 
 def test_spike_policy_and_smoothing():

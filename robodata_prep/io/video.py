@@ -73,7 +73,23 @@ def encode(video, indices, destination, fps, codec="libx264"):
                 if cursor == 0:
                     stream.codec_context.width = rgb.shape[1]
                     stream.codec_context.height = rgb.shape[0]
-                frame = av.VideoFrame.from_ndarray(rgb, format="rgb24")
+                # Initialize padding too: SIMD color conversion may read aligned rows.
+                height, width = rgb.shape[:2]
+                frame = av.VideoFrame(width, height, "rgb24")
+                plane = frame.planes[0]
+                padded = np.zeros(plane.buffer_size, dtype=np.uint8)
+                rows = padded[: height * plane.line_size].reshape(height, plane.line_size)
+                rows[:, : width * 3] = rgb.reshape(height, width * 3)
+                plane.update(padded)
+                # Do color conversion explicitly with reproducible rounding, rather
+                # than letting the encoder choose a cached/default reformatter.
+                interpolation = av.video.reformatter.Interpolation
+                frame = frame.reformat(
+                    format="yuv420p",
+                    interpolation=(
+                        interpolation.BILINEAR | interpolation.ACCURATE_RND | interpolation.BITEXACT
+                    ),
+                )
                 frame.pts = cursor
                 frame.time_base = frame_time_base
                 for packet in stream.encode(frame):
