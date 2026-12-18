@@ -16,6 +16,24 @@ app = typer.Typer(no_args_is_help=True)
 
 
 @app.command()
+def demo(out: Path = Path("procyon-demo")):
+    """Generate synthetic recordings, prepare a dataset, and create a report offline."""
+    from .demo import demo as generate
+
+    try:
+        result = generate(out)
+    except ValueError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(2) from error
+    accepted = sum(r["status"] == "accepted" for r in result["records"])
+    typer.echo(f"Synthetic demo: {accepted} accepted, {len(result['records']) - accepted} dropped")
+    typer.echo(f"Report: {(out / 'prepared/report.html').resolve()}")
+    typer.echo(
+        "Open this report in your browser. Synthetic reference only; not official Kai0 data."
+    )
+
+
+@app.command()
 def run(
     input_dir: Path,
     out: Path = typer.Option(...),
@@ -32,7 +50,8 @@ def run(
             json.dumps(
                 {
                     "records": [
-                        {k: v for k, v in r.items() if k != "plot"} for r in result["records"]
+                        {k: v for k, v in r.items() if k not in ("plot", "comparison_plot")}
+                        for r in result["records"]
                     ]
                 },
                 indent=2,

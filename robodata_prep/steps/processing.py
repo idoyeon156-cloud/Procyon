@@ -203,6 +203,14 @@ def validate(ep, config):
 @register(STEPS, "clean")
 def clean(ep, config):
     """Apply safe repairs, trim all aligned streams, optionally smooth joint channels."""
+    # Keep compact first-channel traces to compare cleaning on the source clock/units.
+    key = options(config, "idle").get("state_key", "observation.state")
+    if key in ep.signals:
+        ep.metadata["cleaning_comparison"] = {
+            "key": key,
+            "before": ep.signals[key][:, 0].tolist(),
+            "fps": config["target"]["fps"],
+        }
     for result in ep.metadata.get("validation", []):
         if result["status"] != "FAIL":
             continue
@@ -276,6 +284,12 @@ def clean(ep, config):
             ep.metadata["smoothing_before"][key] = a.tolist()
             a[:, joints] = sosfiltfilt(sos, a[:, joints], axis=0)
         ep.record("smoothing", **smoothing)
+    if "cleaning_comparison" in ep.metadata:
+        ep.metadata["cleaning_comparison"].update(
+            after=ep.signals[ep.metadata["cleaning_comparison"]["key"]][:, 0].tolist(),
+            start=start,
+            stop=end,
+        )
 
 
 @register(STEPS, "normalize")

@@ -9,7 +9,7 @@ from .. import __version__
 from ..adapters.readers import episodes
 from ..core.episode import STEPS
 from ..profiles.loader import load
-from ..report.html import plot_episode, render
+from ..report.html import plot_comparison, plot_episode, render
 from ..steps import processing  # noqa: F401
 from ..steps.write_lerobot import dump, finalize, write_episode
 
@@ -128,7 +128,12 @@ def run(
                     metadata, stats = write_episode(
                         ep, out / "dataset", config, len(accepted), offset, tasks.index(task)
                     )
-                    record.update(episode=metadata, stats=stats, plot=plot_episode(ep))
+                    record.update(
+                        episode=metadata,
+                        stats=stats,
+                        plot=plot_episode(ep),
+                        comparison_plot=plot_comparison(ep.metadata.get("cleaning_comparison")),
+                    )
                     accepted.append(record)
                     offset += metadata["length"]
                 provenance["records"].append(record)

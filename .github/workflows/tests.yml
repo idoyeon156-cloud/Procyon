@@ -25,5 +25,9 @@ jobs:
       - run: python -m pip install build
       - run: python -m build
       - run: python -m pip install dist/*.whl
+      - run: procyon --help
+        working-directory: ${{ runner.temp }}
+      - run: procyon demo --out procyon-wheel-demo
+        working-directory: ${{ runner.temp }}
       - run: robodata-prep --help
         working-directory: ${{ runner.temp }}

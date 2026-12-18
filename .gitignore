@@ -35,3 +35,6 @@ docs/paper-notes.txt
 .idea/
 .DS_Store
 Thumbs.db
+
+# Default user-generated demo output
+procyon-demo/

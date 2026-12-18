@@ -16,6 +16,7 @@ dependencies = ["numpy", "pandas", "pyarrow", "scipy", "pyyaml", "typer", "rich"
 dev = ["pytest", "ruff"]
 
 [project.scripts]
+procyon = "robodata_prep.cli:app"
 robodata-prep = "robodata_prep.cli:app"
 
 [tool.setuptools.packages.find]

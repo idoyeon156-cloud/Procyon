@@ -4,10 +4,10 @@ Procyon reads ROS1 `.bag` files and ROS2 bag directories containing `metadata.ya
 
 ```powershell
 # Inspect recorded topics before writing your mapping.
-robodata-prep inspect C:\data\episode.bag
-robodata-prep inspect C:\data\ros2_episode
+procyon inspect C:\data\episode.bag
+procyon inspect C:\data\ros2_episode
 
-robodata-prep run C:\data\episode.bag --out C:\data\prepared `
+procyon run C:\data\episode.bag --out C:\data\prepared `
   --reference C:\official\meta\info.json `
   --config configs/rosbag_piper_kai0.yaml --input-format auto --dry-run
 ```

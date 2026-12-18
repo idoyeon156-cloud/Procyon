@@ -30,3 +30,16 @@ Developer tests and YAML mapping examples remain in the source repository intent
 - No real official Kai0 training checkout or hardware recording was available for integration verification.
 - Python 3.10/3.11/3.12 and the clean package-install job are configured in GitHub Actions; their remote results have not been observed locally.
 - The workspace is not yet initialized as a Git repository. No remote repository, push, GitHub Release or PyPI publication has been created.
+
+
+## Demo and repository presentation update
+
+Work continued in `C:/dev/Procyon` outside OneDrive. The original OneDrive working copy is retained; only source, docs and Git history were copied to the new location.
+
+- `procyon` is the primary console command; `robodata-prep` remains an alias.
+- `procyon demo` is packaged runtime functionality, independent of developer fixtures. It creates three synthetic episodes, exports two and excludes one NaN episode.
+- Reports include a same-channel before/after cleaning plot on the original synchronized time axis (source units, before normalization).
+- `docs/img/report.png` is a real full-page browser screenshot of the generated report, served through a loopback-only endpoint. `before-after.png` is extracted from its provenance plot; `social-preview.png` is exactly 1280 by 640 pixels.
+- README uses CI, Python and license badges only. No PyPI badge is added.
+- GitHub description and all eight requested topics were updated and verified through the repository API.
+- Social preview image upload requires GitHub Settings access; automated Chrome access was not approved in this session. The prepared image can be uploaded manually.

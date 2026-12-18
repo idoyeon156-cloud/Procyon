@@ -1,5 +1,9 @@
 # Procyon
 
+[![CI](https://github.com/idoyeon156-cloud/Procyon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/idoyeon156-cloud/Procyon/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 **Prepare robot teleoperation recordings as a reference-driven LeRobot v2.1 dataset, with an audit trail of changes and exclusions.**
 
 Procyon is a Python CLI and library for synchronizing, checking, cleaning, and normalizing demonstrations before model training. It reads LeRobot, mapped HDF5, and ROS 1/ROS 2 recordings. Its built-in robot layout supports one or two arms, each with **six joint channels and one gripper channel**.
@@ -40,34 +44,59 @@ ROS input uses `rosbags`; a ROS installation, `roscore`, bag playback, and a ROS
 
 ## Quickstart
 
-From the repository root, install the CLI, inspect your recording, and preview processing:
+Try the entire pipeline without robot hardware or downloads:
 
-```bash
-python -m pip install -e ".[dev]"
-robodata-prep inspect /path/to/recording
-robodata-prep run /path/to/recording --out /path/to/prepared --reference /path/to/official/meta/info.json --config config.yaml --dry-run
-```
+1. Install from a source checkout:
 
-Supply an existing recording, the official reference, and your completed `config.yaml`; these are user inputs, not downloaded automatically. After reviewing the preview, run the same command without `--dry-run` to export. Keep input and output directories separate and non-overlapping.
+   ```bash
+   python -m pip install -e .
+   ```
+
+2. Generate synthetic recordings and process them:
+
+   ```bash
+   procyon demo
+   ```
+
+3. Open `procyon-demo/prepared/report.html` in your browser:
+
+   ```bash
+   python -c "import webbrowser; from pathlib import Path; webbrowser.open(Path('procyon-demo/prepared/report.html').resolve().as_uri())"
+   ```
+
+The demo creates idle padding, a sparse joint spike, and an episode containing NaN. Two episodes are accepted and one is excluded. It writes raw recordings, an illustrative reference/configuration, the processed dataset, and the real report locally. No dataset/model download or `tests/` import is needed. Use `procyon demo --out /path/to/new-demo` to choose a location. Existing nonempty directories are refused.
+
+![Before and after cleaning the same synthetic episode](docs/img/before-after.png)
+
+*Actual demo output: same episode, source channel and original synchronized timeline. Gray spans show trimmed idle; the orange spike is interpolated in the green cleaned trajectory. Joint units remain source units in this comparison. Arm permutation and gripper conversion are recorded separately in provenance.*
+
+For your own recordings, continue with the execution flow below. The demo reference is synthetic, not an official Kai0 schema.
+
+<details>
+<summary>View the actual demo report screenshot</summary>
+
+![Generated demo report: accepted episodes, exclusions and transformations](docs/img/report.png)
+
+</details>
 
 ## End-to-End Execution Flow
 
-1. **Install the environment.** Use Python **3.10+** in a virtual environment and run `python -m pip install -e ".[dev]"` from the repository root. The package is named `procyon-robodata`; its command is `robodata-prep`. Use `robodata-prep --help` to check installation. The `dev` extra adds pytest and Ruff; runtime-only installation is `python -m pip install -e .`.
+1. **Install the environment.** Use Python **3.10+** in a virtual environment and run `python -m pip install -e ".[dev]"` from the repository root. The package is named `procyon-robodata`; its primary command is `procyon`. The previous `robodata-prep` command remains a compatibility alias with the same subcommands/options. Reinstall after updating to register the new console entry point. Use `procyon --help` to check installation. The `dev` extra adds pytest and Ruff; runtime-only installation is `python -m pip install -e .`.
 
-2. **Identify the input and prepare a small trial recording.** Run `robodata-prep inspect /path/to/input`. Start with one short, representative real demonstration before processing a collection. For ROS, inspect topic names, message types, and counts; check message fields, joint order, and units against your collection code. For LeRobot, inspect the manifest. No real dataset is shipped. Optional generated test data is described under [Development and Tests](#development-and-tests).
+2. **Identify the input and prepare a small trial recording.** Run `procyon inspect /path/to/input`. Start with one short, representative real demonstration before processing a collection. For ROS, inspect topic names, message types, and counts; check message fields, joint order, and units against your collection code. For LeRobot, inspect the manifest. No real dataset is shipped. Optional generated test data is described under [Development and Tests](#development-and-tests).
 
 3. **Write `config.yaml`.** Declare one or two arms, source/target gripper units and block order, and input-specific mappings. Use the [configuration section](#configuration) below. Provide an official `meta/info.json` whose vector dimensions and camera schema match the intended training configuration. Feature names, shapes, dtypes and fps come from this reference; unknown physical semantics must be supplied explicitly.
 
 4. **Preview or validate.** To exercise synchronization, cleaning, and normalization without creating output files:
 
    ```bash
-   robodata-prep run /path/to/input --out /path/to/prepared --reference /path/to/official/meta/info.json --config config.yaml --dry-run
+   procyon run /path/to/input --out /path/to/prepared --reference /path/to/official/meta/info.json --config config.yaml --dry-run
    ```
 
    For checks on adapter-read episode signals without pipeline transformations instead:
 
    ```bash
-   robodata-prep validate /path/to/input --reference /path/to/official/meta/info.json --config config.yaml
+   procyon validate /path/to/input --reference /path/to/official/meta/info.json --config config.yaml
    ```
 
    `validate` prints JSON results without running the pipeline SYNC, CLEAN or NORMALIZE steps. An input adapter may still assemble independently sampled source blocks while reading (for example, ROS `sources`). It does not replace an end-to-end dry run. Resolve mapping/schema errors and review exclusions before proceeding.
@@ -75,7 +104,7 @@ Supply an existing recording, the official reference, and your completed `config
 5. **Run preprocessing.** Remove `--dry-run`; optionally select the number of worker processes:
 
    ```bash
-   robodata-prep run /path/to/input --out /path/to/prepared --reference /path/to/official/meta/info.json --config config.yaml --workers 2
+   procyon run /path/to/input --out /path/to/prepared --reference /path/to/official/meta/info.json --config config.yaml --workers 2
    ```
 
    Use a fresh output directory when changing inputs or configuration. An identical rerun resumes from recorded episodes automatically; there is no `--resume` flag.
@@ -91,7 +120,7 @@ Supply an existing recording, the official reference, and your completed `config
 The reference supplies `features`, `fps`, and its declared `codebase_version`. Configuration may supply target arm order, gripper unit, and codec; overriding reference feature shapes or fps through YAML is not implemented. `make-profile` extracts the reference and leaves ambiguous semantics unresolved:
 
 ```bash
-robodata-prep make-profile --reference /path/to/official/meta/info.json --out profile.yaml
+procyon make-profile --reference /path/to/official/meta/info.json --out profile.yaml
 ```
 
 Complete those semantics and add your adapter mappings before using the extracted profile. `info.json` does not establish arm order or physical units by itself.
@@ -224,7 +253,7 @@ Per-check settings live under `checks.<name>` and accept `on_fail: drop_episode 
 
 Physical velocity thresholds operate on synchronized **source units**. Defaults do not provide robot-specific safety limits: configure `checks.physical.max_velocity` and optional `joint_limits` for your collection. Teleop lag is estimated and reported, not automatically compensated. Idle thresholds and margins require review on actual demonstrations.
 
-Smoothing is off by default. Enable it with `clean.smoothing.enabled: true` and `cutoff_hz`; it uses zero-phase Butterworth filtering and excludes grippers. Reports include a first-channel trajectory plot per feature, before/after overlays when smoothing is enabled, and a velocity distribution. This is not a plot of every joint or a complete automated dataset-quality certification.
+Smoothing is off by default. Enable it with `clean.smoothing.enabled: true` and `cutoff_hz`; it uses zero-phase Butterworth filtering and excludes grippers. Reports include a first-channel trajectory plot per feature, a before/after cleaning comparison on the original synchronized time axis for the selected source state key, before/after overlays when smoothing is enabled, and a velocity distribution. This is not a plot of every joint or a complete automated dataset-quality certification.
 
 Output videos default to H.264 MP4 (`yuv420p`). Untouched standalone H.264 videos with matching clocks/selections may be copied; other selections are decoded and encoded sequentially. Reference image dimensions/axes must already match RGB HWC input: automatic image resizing is not implemented.
 
@@ -232,6 +261,7 @@ Output videos default to H.264 MP4 (`yuv420p`). Untouched standalone H.264 video
 
 | Command | Required arguments/options | Optional options |
 | --- | --- | --- |
+| `demo` | No external input/reference/config required | `--out procyon-demo` |
 | `run INPUT` | `--out PATH --reference INFO_JSON --config YAML` | `--input-format auto`, `--dry-run`, `--workers 1` |
 | `inspect INPUT` | Input path | No adapter configuration option |
 | `validate INPUT` | `--reference INFO_JSON --config YAML` | `--input-format auto` |
@@ -278,7 +308,7 @@ Resume compares input hashes, sidecar content, resolved configuration and tool v
 
 ## Development and Tests
 
-The repository contains generated-data tests for maintainers; users do not need them to process their own recordings. No recorded hardware dataset is distributed. Wheel packaging selects `robodata_prep*`; the built wheel contains runtime code and package metadata/license, not `tests/`, `configs/` or research data. YAML is user configuration, not a runtime dependency on the test suite.
+The repository contains generated-data tests for maintainers; users do not need them to process their own recordings. No recorded hardware dataset is distributed. Generated demo folders are user output; keep them outside source control. Wheel packaging selects `robodata_prep*`; the built wheel contains runtime code and package metadata/license, not `tests/`, `configs/` or research data. YAML is user configuration, not a runtime dependency on the test suite.
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -286,7 +316,7 @@ python -m pytest -q
 python -m ruff check robodata_prep tests
 ```
 
-**Verification for this README revision:** 33 tests passed on the local Windows/Python 3.14 environment; Ruff passed. [GitHub Actions](.github/workflows/tests.yml) configures Ubuntu with Python 3.10/3.11/3.12. Those CI matrix results have not been independently verified here.
+**Verification for this README revision:** 34 tests passed on the local Windows/Python 3.14 environment; Ruff passed. [GitHub Actions](.github/workflows/tests.yml) configures Ubuntu with Python 3.10/3.11/3.12. Those CI matrix results have not been independently verified here.
 
 The suite covers LeRobot v2.1/v3.0 shared files, HDF5, real serialized synthetic ROS1/ROS2 SQLite3/MCAP bags, single/dual layouts, padded RGB conversion and PNG decoding, 200 Hz to 30 Hz alignment, idle trimming, unit conversion, arm permutation, five-frame lag, sparse spike repair, gripper-preserving smoothing, invalid configuration, exclusions, workers, dry-run, input immutability and repeat-run determinism.
 
@@ -297,20 +327,14 @@ python -c "from pathlib import Path; Path('tmp').mkdir(exist_ok=True)"
 python -m pytest -q --basetemp tmp/readme-verification
 ```
 
-Optional maintainer-only synthetic smoke run (from a source checkout, using a fresh demo directory):
-
-```bash
-python -c "from pathlib import Path; from tests.synthetic import fixture; fixture(Path('tmp/procyon-demo'), 'v2.1')"
-robodata-prep run tmp/procyon-demo/raw --out tmp/procyon-demo/prepared --reference tmp/procyon-demo/reference.json --config tmp/procyon-demo/config.yaml --dry-run
-```
-
-This generates a small 14-channel fixture and its test reference/config at runtime; it is not official Kai0 data or a substitute for real-data integration testing.
+The installed-package demo described in [Quickstart](#quickstart) replaces the previous test-fixture smoke command. For maintainer checks, `python -m pytest -q` still generates independent regression fixtures at runtime.
 
 ### Source Structure
 
 ```text
 robodata_prep/
-  cli.py                     # Typer commands
+  cli.py                     # Typer commands (procyon and robodata-prep alias)
+  demo.py                    # Offline synthetic demo, no test-suite dependency
   core/episode.py            # Episode and plugin registries
   core/pipeline.py           # Execution, hashing and resume
   adapters/readers.py        # LeRobot/HDF5 readers and dispatch

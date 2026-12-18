@@ -40,7 +40,7 @@ Gripper positions are computed as `[6]` or `[6,13]`. Unit inference/conversion, 
 The complete single-arm example is `configs/single_arm.yaml` (including ROS mappings). The dual-arm examples are `configs/piper_kai0.yaml` and `configs/rosbag_piper_kai0.yaml`. All topics, units and orders are examples to verify against your actual robot. Existing dual-arm configs without robot.arms remain supported via target.arm_order.
 
 ```powershell
-robodata-prep run C:\data\raw --out C:\data\prepared `
+procyon run C:\data\raw --out C:\data\prepared `
   --reference C:\official\meta\info.json `
   --config configs/single_arm.yaml --dry-run
 ```
