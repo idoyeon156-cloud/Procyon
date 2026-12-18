@@ -4,6 +4,13 @@
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
+
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+![Input](https://img.shields.io/badge/input-ROS%201%20%7C%20ROS%202%20%7C%20HDF5%20%7C%20LeRobot-informational)
+![Output](https://img.shields.io/badge/output-LeRobot%20v2.1-orange)
+![Target](https://img.shields.io/badge/target-Kai0%20(unofficial)-lightgrey)
+![Status](https://img.shields.io/badge/status-alpha-yellow)
+
 **Prepare robot teleoperation recordings as a reference-driven LeRobot v2.1 dataset, with an audit trail of changes and exclusions.**
 
 Procyon is a Python CLI and library for synchronizing, checking, cleaning, and normalizing demonstrations before model training. It reads LeRobot, mapped HDF5, and ROS 1/ROS 2 recordings. Its built-in robot layout supports one or two arms, each with **six joint channels and one gripper channel**.
