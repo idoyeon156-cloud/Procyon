@@ -85,8 +85,10 @@ def run(
     executor = None
     if workers > 1:
         from concurrent.futures import ProcessPoolExecutor
+        from multiprocessing import get_context
 
-        executor = ProcessPoolExecutor(max_workers=workers)
+        # Forking after PyAV/BLAS threads started can deadlock on Linux.
+        executor = ProcessPoolExecutor(max_workers=workers, mp_context=get_context("spawn"))
     try:
         # Bounded batches prevent eager loading of every episode into worker queues.
         iterator = iter(episodes(source, config, input_format))

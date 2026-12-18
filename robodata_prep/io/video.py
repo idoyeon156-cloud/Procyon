@@ -60,9 +60,13 @@ def encode(video, indices, destination, fps, codec="libx264"):
         ):
             shutil.copyfile(video.path, destination)
             return
-    with av.open(str(destination), "w") as output:
+    # Remove variable muxer metadata and avoid thread-dependent encoder choices.
+    with av.open(str(destination), "w", options={"fflags": "+bitexact"}) as output:
         stream = output.add_stream(codec, rate=Fraction(str(fps)))
         stream.codec_context.pix_fmt = "yuv420p"
+        stream.codec_context.thread_count = 1
+        stream.codec_context.flags |= av.codec.context.Flags.bitexact
+        frame_time_base = 1 / Fraction(str(fps))
         cursor = 0
         for source_index, (_, rgb) in enumerate(frames(video)):
             while cursor < len(indices) and indices[cursor] == source_index:
@@ -70,6 +74,8 @@ def encode(video, indices, destination, fps, codec="libx264"):
                     stream.codec_context.width = rgb.shape[1]
                     stream.codec_context.height = rgb.shape[0]
                 frame = av.VideoFrame.from_ndarray(rgb, format="rgb24")
+                frame.pts = cursor
+                frame.time_base = frame_time_base
                 for packet in stream.encode(frame):
                     output.mux(packet)
                 cursor += 1
