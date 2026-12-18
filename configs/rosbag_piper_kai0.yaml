@@ -1,0 +1,54 @@
+# EXAMPLE ONLY: replace topic names and confirm arm order/units for your robot.
+robot_type: piper_dual
+robot:
+  arms:
+    - {name: left, joint_count: 6, gripper: true}
+    - {name: right, joint_count: 6, gripper: true}
+target:
+  arm_order: [left, right]
+  gripper_unit: m
+source:
+  arm_order: [left, right]
+  gripper_unit: m
+steps: [sync, validate, clean, normalize]
+sync:
+  max_gap_seconds: 0.2
+clean:
+  margin_frames: 2
+  min_length: 10
+rosbag:
+  # Used for ROS2 bags without embedded type definitions.
+  typestore: ROS2_HUMBLE
+  # bag = recording time; header = header.stamp. No automatic fallback.
+  timestamp: bag
+  instruction: "Replace with the demonstrated task"
+  signals:
+    observation.state:
+      # Sources are concatenated in this declared order (left, then right).
+      sources:
+        - topic: /follower/left/joint_states
+          field: position
+          indices: [0, 1, 2, 3, 4, 5, 6]
+        - topic: /follower/right/joint_states
+          field: position
+          indices: [0, 1, 2, 3, 4, 5, 6]
+    action:
+      sources:
+        - topic: /leader/left/joint_states
+          field: position
+          indices: [0, 1, 2, 3, 4, 5, 6]
+        - topic: /leader/right/joint_states
+          field: position
+          indices: [0, 1, 2, 3, 4, 5, 6]
+  cameras:
+    observation.images.cam_high:
+      topic: /camera/high/image_raw
+    observation.images.cam_left_wrist:
+      topic: /camera/left_wrist/image_raw
+    observation.images.cam_right_wrist:
+      topic: /camera/right_wrist/image_raw
+  # Optional, otherwise each bag is one episode. Seconds relative to first bag record.
+  # Intervals are half-open [start, stop), and use bag-recording time even with header clocks.
+  # episodes:
+  #   - {start: 0.0, stop: 15.0, instruction: "Pick up the cloth"}
+  #   - {start: 18.0, stop: 35.0, instruction: "Fold the cloth"}

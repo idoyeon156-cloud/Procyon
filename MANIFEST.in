@@ -1,0 +1,14 @@
+include README.md LICENSE pyproject.toml .gitignore
+recursive-include robodata_prep *.py
+recursive-include configs *.yaml
+recursive-include docs *.md
+recursive-include tests *.py
+recursive-include .github *.yml
+prune .local
+prune tmp
+prune build
+prune dist
+prune .pytest_cache
+prune .ruff_cache
+global-exclude __pycache__ *.py[cod] *.pdf *.bag *.db3 *.mcap *.hdf5 *.h5 *.parquet *.mp4
+exclude docs/paper-notes.txt

@@ -1,0 +1,37 @@
+# Python and development caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Build products and local/generated files
+build/
+dist/
+tmp/
+output/
+.local/
+
+# Local research material and robot recordings
+*.pdf
+docs/paper-notes.txt
+*.bag
+*.db3
+*.db3-shm
+*.db3-wal
+*.mcap
+*.hdf5
+*.h5
+*.parquet
+*.mp4
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

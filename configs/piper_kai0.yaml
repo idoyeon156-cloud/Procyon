@@ -1,0 +1,40 @@
+# Explicit EXAMPLE semantics; verify these against your actual robot and reference.
+robot_type: piper_dual
+robot:
+  arms:
+    - {name: left, joint_count: 6, gripper: true}
+    - {name: right, joint_count: 6, gripper: true}
+target:
+  arm_order: [left, right]
+  gripper_unit: m
+source:
+  arm_order: [right, left]
+  gripper_unit: mm
+steps: [sync, validate, clean, normalize]
+sync:
+  max_gap_seconds: 0.2
+checks:
+  physical:
+    max_velocity: 10000
+    max_spike_frames: 2
+    on_fail: drop_episode
+  teleop:
+    max_lag_ms: 200
+    max_lag_frames: 15
+    on_fail: warn_only
+  idle:
+    velocity_threshold: 0.01
+clean:
+  trim_idle: true
+  margin_frames: 2
+  min_length: 10
+  smoothing:
+    enabled: false
+# key_map maps TARGET key -> SOURCE key.
+key_map: {}
+# HDF5 paths must be supplied for each stream, including timestamps.
+# hdf5_map:
+#   signals: {observation.state: /observations/qpos, action: /action}
+#   timestamps: {observation.state: /timestamps, action: /timestamps}
+#   images: {observation.images.cam_high: /observations/images/cam_high}
+#   video_timestamps: {observation.images.cam_high: /camera_timestamps}
