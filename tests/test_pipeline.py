@@ -114,6 +114,28 @@ def test_parallel_and_fresh_determinism(tmp_path):
                     {"packet_hashes": packets, "metadata": metadata, "pixel_hash": pixels}
                 )
             diagnostics[name] = details
+    if diagnostics:
+        import json
+        import os
+        import shutil
+        from pathlib import Path
+
+        for name, details in diagnostics.items():
+            print(
+                json.dumps(
+                    {
+                        "video": name,
+                        "packets_equal": details[0]["packet_hashes"] == details[1]["packet_hashes"],
+                        "pixels_equal": details[0]["pixel_hash"] == details[1]["pixel_hash"],
+                        "metadata": [d["metadata"] for d in details],
+                    }
+                )
+            )
+            if os.environ.get("RUNNER_TEMP"):
+                destination = Path(os.environ["RUNNER_TEMP"]) / "procyon-video-debug"
+                destination.mkdir(exist_ok=True)
+                for folder in ("one", "two"):
+                    shutil.copyfile(tmp_path / folder / name, destination / (folder + ".mp4"))
     assert left == right, diagnostics
 
 

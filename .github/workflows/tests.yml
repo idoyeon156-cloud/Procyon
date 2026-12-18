@@ -19,6 +19,14 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: ruff check robodata_prep tests
       - run: pytest -q -o faulthandler_timeout=120
+      - name: Save synthetic video mismatch diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-mismatch-${{ matrix.python-version }}
+          path: ${{ runner.temp }}/procyon-video-debug
+          if-no-files-found: ignore
+          retention-days: 1
 
   package:
     runs-on: ubuntu-latest
