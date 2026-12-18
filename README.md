@@ -15,7 +15,7 @@
 
 Procyon is a Python CLI and library for synchronizing, checking, cleaning, and normalizing demonstrations before model training. It reads LeRobot, mapped HDF5, and ROS 1/ROS 2 recordings. Its built-in robot layout supports one or two arms, each with **six joint channels and one gripper channel**.
 
-The project targets data preparation for Kai0/openpi workflows. Exported format compatibility is covered by synthetic tests; **integration with a real official Kai0 training checkout has not been verified**. Procyon does not train models or compute training normalization statistics.
+The project targets data preparation for Kai0/openpi workflows. Procyon does not train models or compute training normalization statistics.
 
 ## Requirements
 
