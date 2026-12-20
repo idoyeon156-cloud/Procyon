@@ -22,6 +22,14 @@ It synchronizes camera and joint recordings, trims idle periods, detects faulty 
 
 Procyon accepts ROS 1/ROS 2 bags, mapped HDF5 files, and LeRobot datasets. It supports single-arm and dual-arm configurations, with six joints and one gripper per arm, and is designed to prepare data for Kai0/openpi training workflows.
 
+## Real-data synchronization example
+
+![Actual episode_002 ROS bag timestamps aligned to 30 FPS, with numeric interpolation and nearest-image selection](docs/img/episode-002-sync.gif)
+
+An actual public ROS 1 recording, `corner/episode_002`, synchronized to **30 FPS** with Procyon. The slowed excerpt shows numeric interpolation and nearest-camera-frame selection; orange marks reused source images.
+
+**Data credit:** [renbin1 / Piper Active Vision 100](https://huggingface.co/datasets/renbin1/piper-active-vision-100), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The recordings were collected and published by the dataset contributor, not by the Procyon maintainers. This GIF adapts the data through resampling, excerpting, overlays, and slowed playback. Its dataset-derived content remains subject to the noncommercial source license, separately from Procyon's Apache-2.0 software license. See [source and attribution details](docs/img/episode-002-sync.NOTICE.md).
+
 ## Requirements
 
 Python **>=3.10**. Runtime dependencies declared in `pyproject.toml` are NumPy, pandas, PyArrow, SciPy, PyYAML, Typer, Rich, Jinja2, Matplotlib, PyAV, h5py, and `rosbags>=0.10.11,<0.11`. The `lerobot` Python package is not required. Processing uses local files and needs no network service after installation.
